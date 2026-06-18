@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Autism Classification System</title>
+<style>
+/* ── Reset & Base ────────────────────────────────────────────────────── */
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg-dark:#0D1117;--bg-card:#161B22;--bg-panel:#1C2128;
+  --blue:#2F81F7;--green:#3FB950;--red:#F85149;--gold:#E3B341;
+  --text:#E6EDF3;--muted:#8B949E;--border:#30363D;
+  --blue-h:#1F6FEB;--radius:10px;
+}
+body{background:var(--bg-dark);color:var(--text);font-family:'Segoe UI',Consolas,monospace;min-height:100vh;}
+
+/* ── Header ─────────────────────────────────────────────────────────── */
+header{
+  background:var(--bg-card);border-bottom:1px solid var(--blue);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 32px;position:sticky;top:0;z-index:100;
+}
+header h1{color:var(--blue);font-size:1.35rem;letter-spacing:.5px;}
+header h1 span{font-size:.85rem;color:var(--muted);margin-left:12px;font-weight:400;}
+#api-badge{
+  padding:5px 14px;border-radius:20px;font-size:.8rem;font-weight:700;
+  background:var(--bg-panel);border:1px solid var(--border);
+}
+#api-badge.ok{color:var(--green);border-color:var(--green);}
+#api-badge.err{color:var(--red);border-color:var(--red);}
+
+/* ── Nav Tabs ────────────────────────────────────────────────────────── */
+nav{
+  display:flex;background:var(--bg-panel);
+  border-bottom:1px solid var(--border);overflow-x:auto;
+}
+nav button{
+  padding:13px 22px;background:none;border:none;
+  color:var(--muted);cursor:pointer;font-size:.9rem;
+  font-family:inherit;white-space:nowrap;transition:.2s;
+  border-bottom:3px solid transparent;
+}
+nav button:hover{color:var(--text);}
+nav button.active{color:#fff;border-bottom-color:var(--blue);}
+
+/* ── Layout ──────────────────────────────────────────────────────────── */
+main{max-width:1200px;margin:0 auto;padding:28px 20px;}
+.page{display:none;}
+.page.active{display:block;}
+.row{display:flex;gap:18px;flex-wrap:wrap;}
+.card{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:22px;flex:1;min-width:280px;
+}
+.card h2{font-size:1rem;margin-bottom:16px;color:var(--text);}
+.section-title{
+  font-size:1.1rem;font-weight:700;margin-bottom:18px;
+  padding-bottom:10px;border-bottom:1px solid var(--border);
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────────── */
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:10px 20px;border:none;border-radius:7px;
+  cursor:pointer;font-size:.9rem;font-family:inherit;
+  font-weight:600;transition:.2s;
+}
+.btn-primary{background:var(--blue);color:#fff;}
+.btn-primary:hover{background:var(--blue-h);}
+.btn-success{background:var(--green);color:#fff;}
+.btn-success:hover{background:#2EA043;}
+.btn-danger{background:var(--red);color:#fff;}
+.btn-ghost{background:var(--bg-panel);color:var(--text);border:1px solid var(--border);}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;}
+
+/* ── Upload zone ─────────────────────────────────────────────────────── */
+#drop-zone{
+  border:2px dashed var(--border);border-radius:var(--radius);
+  padding:48px 20px;text-align:center;cursor:pointer;
+  transition:.2s;background:var(--bg-panel);
+}
+#drop-zone:hover,#drop-zone.drag{border-color:var(--blue);background:#0D2137;}
+#drop-zone p{color:var(--muted);margin-top:10px;font-size:.9rem;}
+#drop-zone .icon{font-size:3rem;}
+#file-input{display:none;}
+#preview-wrap{margin-top:16px;text-align:center;display:none;}
+#preview-wrap img{
+  max-width:100%;max-height:320px;border-radius:8px;
+  border:1px solid var(--border);
+}
+#file-name{color:var(--muted);font-size:.8rem;margin-top:6px;}
+
+/* ── Result box ──────────────────────────────────────────────────────── */
+#result-box{
+  text-align:center;padding:30px 20px;
+  background:var(--bg-panel);border-radius:var(--radius);
+  border:2px solid var(--border);
+}
+#result-label{font-size:2rem;font-weight:800;margin-bottom:8px;}
+#result-conf{font-size:1rem;color:var(--muted);}
+#result-score-bar{
+  margin:16px 0;height:14px;background:var(--bg-dark);
+  border-radius:7px;overflow:hidden;
+}
+#result-score-fill{
+  height:100%;border-radius:7px;transition:width .6s ease;
+  background:var(--blue);
+}
+.metric-row{
+  display:flex;justify-content:space-between;
+  margin-top:14px;gap:10px;flex-wrap:wrap;
+}
+.metric{
+  flex:1;min-width:100px;
+  background:var(--bg-card);border-radius:8px;
+  padding:12px;border:1px solid var(--border);text-align:center;
+}
+.metric .val{font-size:1.4rem;font-weight:700;color:var(--blue);}
+.metric .lbl{font-size:.75rem;color:var(--muted);margin-top:4px;}
+.disclaimer{
+  margin-top:16px;padding:10px 14px;background:#1a1200;
+  border:1px solid var(--gold);border-radius:7px;
+  font-size:.8rem;color:var(--gold);
+}
+
+/* ── Batch table ─────────────────────────────────────────────────────── */
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:.88rem;}
+th{background:var(--bg-panel);color:var(--blue);padding:10px 14px;text-align:left;}
+td{padding:9px 14px;border-bottom:1px solid var(--border);}
+tr:hover td{background:var(--bg-panel);}
+.badge{
+  display:inline-block;padding:3px 10px;border-radius:12px;
+  font-size:.78rem;font-weight:700;
+}
+.badge.autistic{background:#3d0f0f;color:var(--red);}
+.badge.non{background:#0f2d16;color:var(--green);}
+
+/* ── API docs / Health ───────────────────────────────────────────────── */
+.endpoint{
+  background:var(--bg-panel);border-radius:8px;padding:14px 18px;
+  margin-bottom:12px;border-left:3px solid var(--blue);
+}
+.endpoint .method{
+  display:inline-block;padding:3px 10px;border-radius:5px;
+  font-size:.8rem;font-weight:700;margin-right:10px;
+}
+.get{background:#0d2137;color:var(--blue);}
+.post{background:#0f2d16;color:var(--green);}
+.endpoint .path{font-family:Consolas,monospace;color:var(--text);}
+.endpoint .desc{color:var(--muted);font-size:.85rem;margin-top:6px;}
+pre{
+  background:var(--bg-dark);border:1px solid var(--border);
+  border-radius:7px;padding:14px;font-size:.82rem;
+  overflow-x:auto;color:var(--green);margin-top:10px;
+  white-space:pre-wrap;
+}
+
+/* ── Loader ──────────────────────────────────────────────────────────── */
+.loader{
+  display:none;width:40px;height:40px;
+  border:4px solid var(--border);border-top-color:var(--blue);
+  border-radius:50%;animation:spin .8s linear infinite;margin:20px auto;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ── Toast ───────────────────────────────────────────────────────────── */
+#toast{
+  position:fixed;bottom:28px;right:28px;
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:9px;padding:12px 20px;font-size:.88rem;
+  opacity:0;transition:.3s;pointer-events:none;z-index:999;
+}
+#toast.show{opacity:1;}
+#toast.err{border-color:var(--red);color:var(--red);}
+#toast.ok{border-color:var(--green);color:var(--green);}
+
+/* ── Responsive ──────────────────────────────────────────────────────── */
+@media(max-width:640px){
+  header{flex-direction:column;gap:10px;text-align:center;}
+  main{padding:16px 10px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ Header ════════════════════════════════════════════════════════════ -->
+<header>
+  <h1>🧠 Autism Classification System
+    <span>InceptionV3 · ASD Screening</span>
+  </h1>
+  <div id="api-badge">⬤ Checking API…</div>
+</header>
+
+<!-- ══ Nav ═══════════════════════════════════════════════════════════════ -->
+<nav>
+  <button class="active" onclick="showPage('predict')">🔍 Single Predict</button>
+  <button onclick="showPage('batch')">📂 Batch Predict</button>
+  <button onclick="showPage('api')">📡 API Reference</button>
+  <button onclick="showPage('health')">💚 Health</button>
+</nav>
+
+<!-- ══ Main ══════════════════════════════════════════════════════════════ -->
+<main>
+
+  <!-- ── Page 1: Single Predict ──────────────────────────────────────── -->
+  <div class="page active" id="page-predict">
+    <div class="row">
+
+      <!-- Upload -->
+      <div class="card" style="flex:1.2">
+        <div class="section-title">📷 Upload Facial Image</div>
+        <div id="drop-zone" onclick="document.getElementById('file-input').click()"
+             ondragover="onDrag(event,true)" ondragleave="onDrag(event,false)"
+             ondrop="onDrop(event)">
+          <div class="icon">🖼️</div>
+          <strong>Click or drag & drop image here</strong>
+          <p>Supported: JPG · PNG · BMP · WebP</p>
+        </div>
+        <input type="file" id="file-input" accept="image/*" onchange="onFileSelect(event)"/>
+        <div id="preview-wrap">
+          <img id="preview-img" src="" alt="preview"/>
+          <div id="file-name"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-success" onclick="predict()" id="btn-predict" disabled>
+            🔍 Predict
+          </button>
+          <button class="btn btn-ghost" onclick="clearAll()">✕ Clear</button>
+        </div>
+      </div>
+
+      <!-- Result -->
+      <div class="card" style="flex:1">
+        <div class="section-title">📊 Prediction Result</div>
+        <div id="result-box">
+          <div id="result-label" style="color:var(--muted)">—</div>
+          <div id="result-conf">Upload an image and click Predict</div>
+          <div id="result-score-bar" style="display:none">
+            <div id="result-score-fill"></div>
+          </div>
+          <div class="metric-row" id="metrics-row" style="display:none">
+            <div class="metric">
+              <div class="val" id="m-score">—</div>
+              <div class="lbl">Raw Score</div>
+            </div>
+            <div class="metric">
+              <div class="val" id="m-conf">—</div>
+              <div class="lbl">Confidence</div>
+            </div>
+            <div class="metric">
+              <div class="val" id="m-ms">—</div>
+              <div class="lbl">Inference (ms)</div>
+            </div>
+          </div>
+        </div>
+        <div class="disclaimer" style="margin-top:18px">
+          ⚠️ This tool is for screening support only. Always consult a qualified clinician.
+        </div>
+        <div class="loader" id="loader"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Page 2: Batch Predict ───────────────────────────────────────── -->
+  <div class="page" id="page-batch">
+    <div class="card">
+      <div class="section-title">📂 Batch Image Prediction</div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+        <label class="btn btn-primary" style="cursor:pointer">
+          📁 Select Images
+          <input type="file" id="batch-input" accept="image/*" multiple style="display:none"
+                 onchange="onBatchSelect(event)"/>
+        </label>
+        <button class="btn btn-success" id="btn-batch" onclick="runBatch()" disabled>
+          🚀 Run Batch
+        </button>
+        <button class="btn btn-ghost" onclick="clearBatch()">✕ Clear</button>
+        <span id="batch-count" style="color:var(--muted);font-size:.88rem;"></span>
+      </div>
+      <div class="loader" id="batch-loader"></div>
+      <div id="batch-results"></div>
+    </div>
+  </div>
+
+  <!-- ── Page 3: API Reference ───────────────────────────────────────── -->
+  <div class="page" id="page-api">
+    <div class="card">
+      <div class="section-title">📡 API Reference</div>
+      <p style="color:var(--muted);margin-bottom:20px;font-size:.9rem;">
+        Base URL: <code id="base-url" style="color:var(--blue)"></code>
+        &nbsp;·&nbsp;
+        <a href="/docs" target="_blank" style="color:var(--green)">Interactive Swagger Docs ↗</a>
+      </p>
+
+      <div class="endpoint">
+        <span class="method get">GET</span><span class="path">/api/health</span>
+        <div class="desc">Health check — model status and config</div>
+      </div>
+
+      <div class="endpoint">
+        <span class="method post">POST</span><span class="path">/api/predict</span>
+        <div class="desc">Single image prediction. Body: multipart/form-data with <code>file</code></div>
+        <pre id="sample-predict">Loading…</pre>
+      </div>
+
+      <div class="endpoint">
+        <span class="method post">POST</span><span class="path">/api/predict/batch</span>
+        <div class="desc">Batch prediction. Body: multipart/form-data with multiple <code>files</code></div>
+      </div>
+
+      <div class="endpoint">
+        <span class="method get">GET</span><span class="path">/api/model/info</span>
+        <div class="desc">Model architecture info</div>
+        <pre id="sample-model">Loading…</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Page 4: Health ──────────────────────────────────────────────── -->
+  <div class="page" id="page-health">
+    <div class="card">
+      <div class="section-title">💚 System Health</div>
+      <button class="btn btn-primary" onclick="loadHealth()">🔄 Refresh</button>
+      <pre id="health-json" style="margin-top:16px">Loading…</pre>
+    </div>
+  </div>
+
+</main>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+// ── Config ────────────────────────────────────────────────────────────────
+const API = window.location.origin;   // same origin — FastAPI serves frontend
+
+// ── Page switching ────────────────────────────────────────────────────────
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  event.target.classList.add('active');
+  if(name==='health') loadHealth();
+  if(name==='api')    loadApiInfo();
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────
+function toast(msg, type='ok'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='show '+(type==='err'?'err':'ok');
+  setTimeout(()=>t.className='',3000);
+}
+
+// ── API health check ──────────────────────────────────────────────────────
+async function checkAPI(){
+  const badge=document.getElementById('api-badge');
+  try{
+    const r=await fetch(`${API}/api/health`);
+    const d=await r.json();
+    if(d.status==='ok' && d.model_exists){
+      badge.textContent='⬤ API Ready'; badge.className='ok';
+    } else {
+      badge.textContent='⚠ Model Missing'; badge.className='err';
+    }
+  } catch(e){
+    badge.textContent='⬤ API Offline'; badge.className='err';
+  }
+}
+checkAPI();
+setInterval(checkAPI, 30000);
+
+// ── Health page ───────────────────────────────────────────────────────────
+async function loadHealth(){
+  const el=document.getElementById('health-json');
+  el.textContent='Fetching…';
+  try{
+    const r=await fetch(`${API}/api/health`);
+    el.textContent=JSON.stringify(await r.json(),null,2);
+  } catch(e){ el.textContent='Error: '+e.message; }
+}
+
+// ── API info page ─────────────────────────────────────────────────────────
+async function loadApiInfo(){
+  document.getElementById('base-url').textContent=API;
+  document.getElementById('sample-predict').textContent=JSON.stringify({
+    label:"Autistic", score:0.8732, confidence:87.32,
+    inference_ms:43.1, disclaimer:"Screening tool only — consult a clinician."
+  },null,2);
+  try{
+    const r=await fetch(`${API}/api/model/info`);
+    document.getElementById('sample-model').textContent=
+      JSON.stringify(await r.json(),null,2);
+  } catch(e){
+    document.getElementById('sample-model').textContent='Model not loaded yet.';
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+//  SINGLE PREDICT
+// ══════════════════════════════════════════════════════════════════════════
+let selectedFile = null;
+
+function onDrag(e,over){ e.preventDefault();
+  document.getElementById('drop-zone').classList.toggle('drag',over); }
+
+function onDrop(e){
+  e.preventDefault();
+  document.getElementById('drop-zone').classList.remove('drag');
+  const f=e.dataTransfer.files[0];
+  if(f) loadPreview(f);
+}
+
+function onFileSelect(e){ const f=e.target.files[0]; if(f) loadPreview(f); }
+
+function loadPreview(f){
+  selectedFile=f;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    document.getElementById('preview-img').src=ev.target.result;
+    document.getElementById('preview-wrap').style.display='block';
+    document.getElementById('file-name').textContent=f.name+
+      ' ('+Math.round(f.size/1024)+' KB)';
+    document.getElementById('btn-predict').disabled=false;
+  };
+  reader.readAsDataURL(f);
+  // reset result
+  resetResult();
+}
+
+function resetResult(){
+  document.getElementById('result-label').textContent='—';
+  document.getElementById('result-label').style.color='var(--muted)';
+  document.getElementById('result-conf').textContent='Click Predict';
+  document.getElementById('result-score-bar').style.display='none';
+  document.getElementById('metrics-row').style.display='none';
+}
+
+function clearAll(){
+  selectedFile=null;
+  document.getElementById('file-input').value='';
+  document.getElementById('preview-wrap').style.display='none';
+  document.getElementById('btn-predict').disabled=true;
+  resetResult();
+}
+
+async function predict(){
+  if(!selectedFile){ toast('Select an image first','err'); return; }
+  const loader=document.getElementById('loader');
+  const btn=document.getElementById('btn-predict');
+  loader.style.display='block'; btn.disabled=true;
+
+  try{
+    const form=new FormData();
+    form.append('file', selectedFile);
+    const r=await fetch(`${API}/api/predict`,{method:'POST',body:form});
+    if(!r.ok){
+      const err=await r.json();
+      throw new Error(err.detail||r.statusText);
+    }
+    const d=await r.json();
+    showResult(d);
+    toast('Prediction complete ✓','ok');
+  } catch(e){
+    toast('Error: '+e.message,'err');
+  } finally{
+    loader.style.display='none'; btn.disabled=false;
+  }
+}
+
+function showResult(d){
+  const autistic = d.label==='Autistic';
+  const color    = autistic ? 'var(--red)' : 'var(--green)';
+  const emoji    = autistic ? '⚠️' : '✅';
+
+  document.getElementById('result-label').textContent = emoji+' '+d.label.replace('_',' ');
+  document.getElementById('result-label').style.color = color;
+  document.getElementById('result-conf').textContent  =
+    `Confidence: ${d.confidence}%`;
+
+  const bar  = document.getElementById('result-score-bar');
+  const fill = document.getElementById('result-score-fill');
+  bar.style.display='block';
+  fill.style.width  = (d.score*100)+'%';
+  fill.style.background = color;
+
+  document.getElementById('m-score').textContent = d.score;
+  document.getElementById('m-conf').textContent  = d.confidence+'%';
+  document.getElementById('m-ms').textContent    = d.inference_ms+'ms';
+
+  document.getElementById('m-score').style.color = color;
+  document.getElementById('m-conf').style.color  = color;
+  document.getElementById('metrics-row').style.display='flex';
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+//  BATCH PREDICT
+// ══════════════════════════════════════════════════════════════════════════
+let batchFiles = [];
+
+function onBatchSelect(e){
+  batchFiles=Array.from(e.target.files);
+  document.getElementById('batch-count').textContent=
+    batchFiles.length+' images selected';
+  document.getElementById('btn-batch').disabled=batchFiles.length===0;
+  document.getElementById('batch-results').innerHTML='';
+}
+
+function clearBatch(){
+  batchFiles=[];
+  document.getElementById('batch-input').value='';
+  document.getElementById('batch-count').textContent='';
+  document.getElementById('btn-batch').disabled=true;
+  document.getElementById('batch-results').innerHTML='';
+}
+
+async function runBatch(){
+  if(!batchFiles.length) return;
+  const loader=document.getElementById('batch-loader');
+  const btn=document.getElementById('btn-batch');
+  loader.style.display='block'; btn.disabled=true;
+
+  try{
+    const form=new FormData();
+    batchFiles.forEach(f=>form.append('files',f));
+    const r=await fetch(`${API}/api/predict/batch`,{method:'POST',body:form});
+    if(!r.ok){ const e=await r.json(); throw new Error(e.detail||r.statusText); }
+    const d=await r.json();
+    renderBatchTable(d);
+    toast(`Processed ${d.total} images ✓`,'ok');
+  } catch(e){
+    toast('Error: '+e.message,'err');
+  } finally{
+    loader.style.display='none'; btn.disabled=false;
+  }
+}
+
+function renderBatchTable(d){
+  const aut  = d.results.filter(r=>r.label==='Autistic').length;
+  const non  = d.results.filter(r=>r.label==='Non_Autistic').length;
+  const errs = d.results.filter(r=>r.error).length;
+
+  let html=`
+    <div class="metric-row" style="margin:16px 0">
+      <div class="metric"><div class="val" style="color:var(--red)">${aut}</div>
+        <div class="lbl">Autistic</div></div>
+      <div class="metric"><div class="val" style="color:var(--green)">${non}</div>
+        <div class="lbl">Non-Autistic</div></div>
+      <div class="metric"><div class="val">${d.total}</div>
+        <div class="lbl">Total</div></div>
+      ${errs?`<div class="metric"><div class="val" style="color:var(--gold)">${errs}</div>
+        <div class="lbl">Errors</div></div>`:''}
+    </div>
+    <table>
+      <thead><tr>
+        <th>#</th><th>Filename</th><th>Label</th>
+        <th>Score</th><th>Confidence</th>
+      </tr></thead><tbody>`;
+
+  d.results.forEach((r,i)=>{
+    const isa=r.label==='Autistic';
+    html+=`<tr>
+      <td>${i+1}</td>
+      <td>${r.filename}</td>
+      <td>${r.error
+        ? `<span style="color:var(--gold)">Error: ${r.error}</span>`
+        : `<span class="badge ${isa?'autistic':'non'}">${(r.label||'').replace('_',' ')}</span>`
+      }</td>
+      <td>${r.score??'—'}</td>
+      <td>${r.confidence!=null ? r.confidence+'%' : '—'}</td>
+    </tr>`;
+  });
+
+  html+=`</tbody></table>
+    <div style="margin-top:12px;text-align:right">
+      <button class="btn btn-ghost" onclick="downloadCSV(window._batchData)">
+        ⬇ Export CSV
+      </button>
+    </div>`;
+
+  document.getElementById('batch-results').innerHTML=html;
+  window._batchData=d;
+}
+
+function downloadCSV(d){
+  const rows=[['Filename','Label','Score','Confidence','Error']];
+  d.results.forEach(r=>rows.push([r.filename,r.label,r.score,r.confidence,r.error||'']));
+  const csv=rows.map(r=>r.map(c=>`"${c}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv,'+encodeURIComponent(csv);
+  a.download='autism_batch_results.csv'; a.click();
+}
+</script>
+</body>
+</html>

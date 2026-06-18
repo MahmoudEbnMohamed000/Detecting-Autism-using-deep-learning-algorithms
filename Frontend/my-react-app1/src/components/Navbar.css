@@ -1,0 +1,213 @@
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 30px;
+  backdrop-filter: blur(16px);
+  z-index: 1000;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+body.light .navbar {
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 2px 20px rgba(0, 0, 0, 0.05);
+}
+
+body.dark .navbar {
+  background: rgba(8, 6, 15, 0.95);
+  box-shadow: 0 2px 20px rgba(0, 0, 0, 0.5);
+}
+
+.logo {
+  font-size: 22px;
+  font-weight: 700;
+  color: #3b82f6;
+  white-space: nowrap;
+}
+
+.nav-center {
+  display: flex;
+  gap: 32px;
+  flex: 1;
+  justify-content: center;
+}
+
+.nav-link {
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 500;
+  position: relative;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+
+body.light .nav-link { color: #334155; }
+body.dark .nav-link { color: #cbd5e1; }
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  left: 0;
+  width: 0%;
+  height: 2px;
+  background: #3b82f6;
+  transition: 0.3s;
+}
+
+.nav-link:hover::after,
+.nav-link.active::after {
+  width: 100%;
+}
+
+.nav-link:hover {
+  color: #3b82f6;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.language-select {
+  background: rgba(139, 92, 246, 0.15);
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  border-radius: 40px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+body.light .language-select {
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+body.dark .language-select {
+  background: #1e1a2f;
+  color: #e2e8f0;
+  border-color: #2d2a3e;
+}
+
+.theme-btn {
+  background: transparent;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+body.light .theme-btn { color: #000000; }  /* القمر أسود في النهار */
+body.dark .theme-btn { color: #fbbf24; }   /* الشمس صفراء في الليل */
+.btn {
+  padding: 8px 18px;
+  border-radius: 40px;
+  text-decoration: none;
+  font-weight: 600;
+  background: #3b82f6;
+  color: white;
+  font-size: 14px;
+  white-space: nowrap;
+  transition: 0.3s;
+}
+
+.btn-register {
+  background: #8b5cf6;
+}
+
+.btn-register:hover {
+  background: transparent;
+  border: 1px solid #8b5cf6;
+  color: #8b5cf6;
+}
+
+.btn:hover {
+  background: transparent;
+  border: 1px solid #3b82f6;
+  color: #3b82f6;
+}
+
+/* أيقونة البروفايل */
+.profile-icon {
+  display: flex;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(139, 92, 246, 0.2);
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: 0.2s;
+}
+
+.profile-icon i {
+  font-size: 30px;
+  color: #8b5cf6;
+}
+
+.nav-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-icon:hover {
+  transform: scale(1.05);
+}
+
+/* استجابة للشاشات الصغيرة */
+@media (max-width: 800px) {
+  .navbar {
+    padding: 12px 20px;
+  }
+  .nav-center {
+    gap: 20px;
+  }
+  .logo {
+    font-size: 18px;
+  }
+  .btn {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 650px) {
+  .nav-center {
+    gap: 12px;
+  }
+  .nav-link {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 550px) {
+  .navbar {
+    flex-wrap: wrap;
+  }
+  .logo {
+    order: 1;
+  }
+  .nav-center {
+    order: 2;
+    width: 100%;
+    justify-content: center;
+    margin-top: 5px;
+  }
+  .nav-right {
+    order: 3;
+  }
+}

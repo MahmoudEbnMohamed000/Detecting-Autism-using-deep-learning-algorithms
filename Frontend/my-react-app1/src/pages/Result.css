@@ -1,0 +1,45 @@
+.result-page {
+  min-height: calc(100vh - 160px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px;
+}
+
+.result-card {
+  text-align: center;
+  padding: 50px 40px;
+  border-radius: 32px;
+  width: 500px;
+  max-width: 90%;
+  transition: 0.3s;
+}
+
+body.light .result-card {
+  background: white;
+  box-shadow: 0 20px 35px rgba(0, 0, 0, 0.1);
+}
+
+body.dark .result-card {
+  background: #120e1f;
+  box-shadow: 0 20px 35px rgba(0, 0, 0, 0.4);
+}
+
+.prediction-badge {
+  font-size: 28px;
+  font-weight: bold;
+  padding: 20px;
+  border-radius: 60px;
+  margin: 20px 0;
+  background: rgba(139, 92, 246, 0.2);
+}
+
+.retry-btn {
+  margin-top: 20px;
+  padding: 12px 28px;
+  background: #8b5cf6;
+  color: white;
+  border: none;
+  border-radius: 40px;
+  cursor: pointer;
+}

@@ -1,0 +1,111 @@
+.upload-page {
+  min-height: calc(100vh - 160px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 60px 20px;
+}
+
+.upload-box {
+  width: 580px;        /* increased from 480px */
+  max-width: 90%;
+  padding: 50px 40px;  /* increased padding */
+  border-radius: 40px; /* smoother corners */
+  text-align: center;
+  transition: 0.3s;
+}
+
+body.light .upload-box {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+}
+
+body.dark .upload-box {
+  background: rgba(18, 14, 31, 0.95);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+  border: 1px solid #2d2a3e;
+}
+
+.upload-box h2 {
+  font-size: 32px;
+  margin-bottom: 30px;
+  letter-spacing: -0.5px;
+}
+
+.drop-area {
+  border: 2px dashed #8b5cf6;
+  padding: 50px 30px;   /* more padding */
+  border-radius: 28px;
+  cursor: pointer;
+  transition: 0.2s;
+  font-size: 18px;
+  font-weight: 500;
+  margin-bottom: 20px;
+}
+
+.drop-area:hover {
+  background: rgba(139, 92, 246, 0.08);
+  border-color: #a78bfa;
+}
+
+.or-text {
+  margin: 24px 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: #94a3b8;
+}
+
+input[type="file"] {
+  margin: 20px 0;
+  font-size: 15px;
+  padding: 8px;
+}
+
+.file-name {
+  margin: 16px 0;
+  font-size: 15px;
+  background: rgba(139, 92, 246, 0.15);
+  display: inline-block;
+  padding: 8px 18px;
+  border-radius: 40px;
+  font-weight: 500;
+}
+
+.upload-box button {
+  margin-top: 28px;
+  padding: 14px 36px;
+  background: #8b5cf6;
+  color: white;
+  border: none;
+  border-radius: 50px;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.upload-box button:hover:not(:disabled) {
+  background: #7c3aed;
+  transform: scale(1.02);
+}
+
+.upload-box button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.spinner {
+  margin: 28px auto 0;
+  width: 48px;
+  height: 48px;
+  border: 5px solid #8b5cf6;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
